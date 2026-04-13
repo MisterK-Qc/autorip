@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+*.egg
+
+# Windows standalone build
+standalone/build/
+standalone/dist/
+standalone/venv/
+standalone/builded/
+standalone/autorip_win/
+
+# Logs & runtime
+*.log
+/tmp/
+
+# Secrets
+.env
+*.env
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Binaires Windows standalone
+standalone/tools/*.exe
+standalone/tools/*.dll

@@ -1,0 +1,17 @@
+[Unit]
+Description=AutoRip - CD ripping daemon
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=-/etc/autorip.env
+ExecStart=/opt/autorip/venv/bin/python /opt/autorip/main.py
+WorkingDirectory=/opt/autorip
+User=root
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

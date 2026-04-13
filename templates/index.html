@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoRip</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #1a1a2e;
+      --bg2:       #16213e;
+      --bg3:       #0f3460;
+      --text:      #e0e0e0;
+      --text-muted:#9e9e9e;
+      --accent:    #4fc3f7;
+      --accent2:   #0288d1;
+      --green:     #66bb6a;
+      --orange:    #ffa726;
+      --red:       #ef5350;
+      --border:    #2a2a4a;
+      --radius:    12px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    header svg { flex-shrink: 0; }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    header .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-left: auto;
+    }
+
+    header span { font-size: 0.8rem; color: var(--text-muted); }
+
+    header a.config-link {
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      text-decoration: none;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+    header a.config-link:hover { color: var(--accent); }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      width: 100%;
+      max-width: 860px;
+      margin-bottom: 20px;
+    }
+
+    /* Status icon + label */
+    .status-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 0 24px;
+    }
+
+    .status-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      transition: background 0.4s;
+    }
+
+    .status-icon.idle      { background: #1e1e3a; }
+    .status-icon.detecting { background: #1a2a1a; animation: pulse 1.8s infinite; }
+    .status-icon.querying  { background: #1a1a2e; animation: spin-bg 2s linear infinite; }
+    .status-icon.waiting   { background: #2a1a0e; animation: pulse-orange 1.5s infinite; }
+    .status-icon.ripping   { background: #1a0e2e; animation: pulse 1s infinite; }
+    .status-icon.encoding  { background: #0e1a2e; animation: pulse 1.2s infinite; }
+    .status-icon.tagging   { background: #1a1e0e; }
+    .status-icon.copying   { background: #0e1e1e; animation: pulse 1.4s infinite; }
+    .status-icon.done      { background: #0e2e0e; }
+    .status-icon.error     { background: #2e0e0e; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.5; }
+    }
+    @keyframes pulse-orange {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,167,38,0.4); }
+      50%       { box-shadow: 0 0 0 14px rgba(255,167,38,0); }
+    }
+
+    .status-label {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    .status-message {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      text-align: center;
+      max-width: 560px;
+      line-height: 1.5;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .progress-bar-bg {
+      background: var(--bg3);
+      border-radius: 8px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 8px;
+      transition: width 0.5s ease;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Choose button */
+    .choose-banner {
+      background: linear-gradient(135deg, #1a2a0e, #1a3a1a);
+      border: 1px solid var(--orange);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .choose-banner p {
+      font-size: 1rem;
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .choose-banner small {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      display: block;
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:hover  { opacity: 0.85; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #0a0a1a;
+    }
+
+    /* Error box */
+    .error-box {
+      background: #2e0e0e;
+      border: 1px solid var(--red);
+      border-radius: 8px;
+      padding: 14px 18px;
+      color: var(--red);
+      font-size: 0.9rem;
+      margin-top: 12px;
+      width: 100%;
+      display: none;
+    }
+
+    /* History table */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+
+    .history-empty {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 24px 0;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 8px 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody td {
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+
+    .ok-icon   { color: var(--green); font-size: 1.1rem; }
+    .fail-icon { color: var(--red);   font-size: 1.1rem; }
+
+    .dest-tag {
+      background: var(--bg3);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 32px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4fc3f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <circle cx="12" cy="12" r="3"/>
+      <line x1="12" y1="2" x2="12" y2="4"/>
+    </svg>
+    <h1>AutoRip</h1>
+    <div class="header-right">
+      <span id="clock"></span>
+      <a href="/config" class="config-link" title="Configuration">&#9881;</a>
+    </div>
+  </header>
+
+  <!-- Choose banner -->
+  <div class="choose-banner" id="chooseBanner" style="display:none;">
+    <div>
+      <p>Choix de l'album requis</p>
+      <small>Plusieurs correspondances trouvées — sélectionnez l'album correct.</small>
+    </div>
+    <a href="/choose" class="btn btn-accent">Choisir l'album &rarr;</a>
+  </div>
+
+  <!-- Manual entry banner -->
+  <div class="choose-banner" id="manualBanner" style="display:none;">
+    <div>
+      <p>Album non trouvé dans MusicBrainz</p>
+      <small>Entrez les informations manuellement ou continuez sans métadonnées.</small>
+    </div>
+    <a href="/manual" class="btn btn-accent">Saisir les infos &rarr;</a>
+  </div>
+
+  <!-- Main status card -->
+  <div class="card">
+    <div class="status-block">
+      <div class="status-icon idle" id="statusIcon">
+        <span id="statusEmoji">&#128190;</span>
+      </div>
+      <div class="status-label" id="statusLabel">En attente</div>
+      <div class="status-message" id="statusMessage">Insérez un CD audio pour démarrer le rip automatique.</div>
+
+      <!-- Progress -->
+      <div class="progress-wrap" id="progressWrap" style="display:none; width:100%; max-width:500px;">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-label">
+          <span id="progressText">0%</span>
+          <span id="trackInfo"></span>
+        </div>
+      </div>
+
+      <div class="error-box" id="errorBox"></div>
+
+      <!-- Cancel button -->
+      <form method="POST" action="/cancel" id="cancelForm" style="display:none; margin-top:12px;">
+        <button type="submit" style="background:transparent;border:1px solid var(--red);color:var(--red);padding:8px 20px;border-radius:8px;cursor:pointer;font-size:0.88rem;font-weight:600;transition:background 0.15s;"
+                onmouseover="this.style.background='rgba(239,83,80,0.12)'" onmouseout="this.style.background='transparent'">
+          Annuler le rip
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- History card -->
+  <div class="card">
+    <div class="section-title">Historique</div>
+    <div id="historyArea">
+      <div class="history-empty" id="historyEmpty">Aucun album ripé dans cette session.</div>
+      <div class="table-wrap" id="historyTableWrap" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Artiste</th>
+              <th>Album</th>
+              <th>Année</th>
+              <th>Pistes</th>
+              <th>Destination</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>AutoRip &mdash; Rip automatique de CD vers FLAC</footer>
+
+  <script>
+    // State definitions
+    const STATE_META = {
+      idle:           { emoji: '&#128190;', label: 'En attente',         cls: 'idle',      progress: false },
+      detecting:      { emoji: '&#128270;', label: 'Détection CD',       cls: 'detecting', progress: false },
+      querying:       { emoji: '&#127758;', label: 'MusicBrainz',        cls: 'querying',  progress: false },
+      waiting_choice: { emoji: '&#10067;',  label: 'Choix requis',       cls: 'waiting',   progress: false },
+      waiting_manual: { emoji: '&#9997;',   label: 'Saisie manuelle',    cls: 'waiting',   progress: false },
+      ripping:        { emoji: '&#128191;', label: 'Rip en cours',       cls: 'ripping',   progress: true  },
+      encoding:       { emoji: '&#9881;',   label: 'Encodage',           cls: 'encoding',  progress: true  },
+      tagging:        { emoji: '&#127991;', label: 'Tagging',            cls: 'tagging',   progress: true  },
+      copying:        { emoji: '&#128228;', label: 'Copie NAS',          cls: 'copying',   progress: true  },
+      done:           { emoji: '&#9989;',   label: 'Terminé',            cls: 'done',      progress: false },
+      cancelled:      { emoji: '&#9940;',   label: 'Annulé',             cls: 'idle',      progress: false },
+      error:          { emoji: '&#10060;',  label: 'Erreur',             cls: 'error',     progress: false },
+    };
+
+    let lastState = null;
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function renderHistory(history) {
+      const empty = document.getElementById('historyEmpty');
+      const wrap  = document.getElementById('historyTableWrap');
+      const tbody = document.getElementById('historyBody');
+
+      if (!history || history.length === 0) {
+        empty.style.display = '';
+        wrap.style.display  = 'none';
+        return;
+      }
+
+      empty.style.display = 'none';
+      wrap.style.display  = '';
+
+      tbody.innerHTML = '';
+      // Show most recent first
+      const sorted = [...history].reverse();
+      for (const item of sorted) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${esc(item.artist)}</td>
+          <td>${esc(item.album)}</td>
+          <td>${esc(item.year || '—')}</td>
+          <td>${item.tracks}</td>
+          <td><span class="dest-tag">${esc(item.dest)}</span></td>
+          <td class="${item.ok ? 'ok-icon' : 'fail-icon'}">${item.ok ? '&#9989;' : '&#10060;'}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function poll() {
+      try {
+        const resp = await fetch('/status');
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        const meta = STATE_META[data.state] || STATE_META['idle'];
+
+        // Status icon
+        const icon = document.getElementById('statusIcon');
+        icon.className = 'status-icon ' + meta.cls;
+        document.getElementById('statusEmoji').innerHTML = meta.emoji;
+        document.getElementById('statusLabel').textContent = meta.label;
+        document.getElementById('statusMessage').textContent = data.message || '';
+
+        // Progress bar
+        const progressWrap = document.getElementById('progressWrap');
+        if (meta.progress) {
+          progressWrap.style.display = '';
+          const pct = Math.min(100, Math.max(0, data.progress || 0));
+          document.getElementById('progressFill').style.width = pct + '%';
+          document.getElementById('progressText').textContent = pct + '%';
+          if (data.total_tracks > 0) {
+            document.getElementById('trackInfo').textContent =
+              `Piste ${data.current_track} / ${data.total_tracks}`;
+          } else {
+            document.getElementById('trackInfo').textContent = '';
+          }
+        } else {
+          progressWrap.style.display = 'none';
+        }
+
+        // Error box
+        const errorBox = document.getElementById('errorBox');
+        if (data.state === 'error' && data.error) {
+          errorBox.style.display = '';
+          errorBox.textContent = data.error;
+        } else {
+          errorBox.style.display = 'none';
+        }
+
+        // Choose banner
+        const banner = document.getElementById('chooseBanner');
+        if (data.state === 'waiting_choice') {
+          banner.style.display = '';
+          if (lastState !== 'waiting_choice') window.location.href = '/choose';
+        } else {
+          banner.style.display = 'none';
+        }
+
+        // Manual entry banner
+        const manualBanner = document.getElementById('manualBanner');
+        if (data.state === 'waiting_manual') {
+          manualBanner.style.display = '';
+          if (lastState !== 'waiting_manual') window.location.href = '/manual';
+        } else {
+          manualBanner.style.display = 'none';
+        }
+
+        // Cancel button
+        const cancelForm = document.getElementById('cancelForm');
+        const cancellable = ['ripping','encoding','tagging','copying'];
+        cancelForm.style.display = cancellable.includes(data.state) ? '' : 'none';
+
+        lastState = data.state;
+
+        // History
+        renderHistory(data.history);
+
+      } catch (e) {
+        // Network hiccup — ignore
+      }
+    }
+
+    // Start polling
+    setInterval(poll, 2000);
+    setInterval(updateClock, 1000);
+    updateClock();
+    poll();
+  </script>
+</body>
+</html>

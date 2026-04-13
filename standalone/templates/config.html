@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoRip — Configuration</title>
+  <style>
+    /* ---- Reset & Base ---- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f0f1a;
+      --surface:   #1a1a2e;
+      --surface2:  #16213e;
+      --accent:    #4fc3f7;
+      --accent2:   #0288d1;
+      --text:      #e0e0e0;
+      --text-dim:  #9e9e9e;
+      --success:   #66bb6a;
+      --warning:   #ffa726;
+      --error:     #ef5350;
+      --border:    #2a2a4a;
+      --radius:    8px;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ---- Layout ---- */
+    .page-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .page-header h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-header h1 .disc-icon {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--surface) 28%, var(--accent) 29%, var(--accent) 100%);
+      box-shadow: 0 0 8px rgba(79,195,247,0.4);
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    /* ---- Status badge ---- */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+
+    .status-dot.green  { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .status-dot.blue   { background: var(--accent);  box-shadow: 0 0 6px var(--accent); }
+    .status-dot.orange { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+    .status-dot.red    { background: var(--error);   box-shadow: 0 0 6px var(--error); }
+
+    #status-msg { color: var(--text-dim); }
+
+    /* ---- Flash banner ---- */
+    .flash {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+    }
+
+    .flash.success {
+      background: rgba(102,187,106,0.12);
+      border: 1px solid rgba(102,187,106,0.35);
+      color: var(--success);
+    }
+
+    /* ---- Card ---- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 22px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ---- Form ---- */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 9px 13px;
+      font-size: 0.95rem;
+      font-family: 'Consolas', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,195,247,0.15);
+    }
+
+    /* Range slider */
+    .range-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 4px rgba(79,195,247,0.5);
+    }
+
+    .range-value {
+      min-width: 40px;
+      text-align: right;
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    /* Checkbox */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkbox-row span {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    /* Submit button */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent2);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(79,195,247,0.3);
+    }
+
+    /* Navigation links */
+    .nav-links {
+      margin-top: 20px;
+      display: flex;
+      gap: 20px;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a {
+      color: var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-links a:hover { text-decoration: underline; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* Format selector */
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .format-card {
+      position: relative;
+    }
+
+    .format-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .format-card label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 14px 10px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: normal;
+      margin-bottom: 0;
+    }
+
+    .format-card label:hover {
+      border-color: var(--accent2);
+    }
+
+    .format-card input[type="radio"]:checked + label {
+      border-color: var(--accent);
+      background: rgba(79,195,247,0.08);
+      color: var(--accent);
+    }
+
+    .format-card .fmt-name { font-size: 1rem; font-weight: 700; }
+    .format-card .fmt-desc { font-size: 0.72rem; color: var(--text-dim); text-align: center; }
+
+    .format-card input[type="radio"]:checked + label .fmt-desc { color: inherit; opacity: 0.8; }
+
+    /* MP3 bitrate (shown/hidden via JS) */
+    .bitrate-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .bitrate-option {
+      position: relative;
+    }
+
+    .bitrate-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .bitrate-option label {
+      display: inline-block;
+      padding: 6px 16px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      transition: border-color 0.2s, color 0.2s;
+      margin-bottom: 0;
+      letter-spacing: normal;
+      font-weight: 400;
+    }
+
+    .bitrate-option input[type="radio"]:checked + label {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .bitrate-option label:hover { border-color: var(--accent2); }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <h1>
+    <span class="disc-icon"></span>
+    AutoRip — Configuration
+  </h1>
+  <!-- Live status badge -->
+  <div class="status-pill" id="status-pill">
+    <span class="status-dot orange" id="status-dot"></span>
+    <span id="status-msg">Chargement…</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Flash message -->
+  {% if saved %}
+  <div class="flash success">
+    ✓ Configuration enregistrée avec succès.
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-title">Paramètres</div>
+
+    <form method="POST" action="/config">
+
+      <!-- Output known -->
+      <div class="form-group">
+        <label for="output_known">Dossier musique identifiée</label>
+        <input type="text" id="output_known" name="output_known"
+               value="{{ config.output_known }}" required />
+        <p class="hint">Destination des CD identifiés par MusicBrainz.</p>
+      </div>
+
+      <!-- Output unknown -->
+      <div class="form-group">
+        <label for="output_unknown">Dossier musique inconnue</label>
+        <input type="text" id="output_unknown" name="output_unknown"
+               value="{{ config.output_unknown }}" required />
+        <p class="hint">Destination des CD non reconnus.</p>
+      </div>
+
+      <!-- CD device -->
+      <div class="form-group">
+        <label for="cd_device">Lecteur CD</label>
+        <input type="text" id="cd_device" name="cd_device"
+               value="{{ config.cd_device }}"
+               placeholder="Auto-détecté (ex : D:)" />
+        <p class="hint">Laisser vide pour détecter automatiquement le premier lecteur CD disponible.</p>
+      </div>
+
+      <!-- Output format -->
+      <div class="form-group">
+        <label>Format de sortie</label>
+        <div class="format-grid">
+          {% set fmt = config.output_format %}
+          <div class="format-card">
+            <input type="radio" name="output_format" id="fmt-flac" value="flac" {% if fmt == 'flac' %}checked{% endif %} onchange="onFormatChange(this.value)">
+            <label for="fmt-flac">
+              <span class="fmt-name">FLAC</span>
+              <span class="fmt-desc">Lossless · Recommandé</span>
+            </label>
+          </div>
+          <div class="format-card">
+            <input type="radio" name="output_format" id="fmt-mp3" value="mp3" {% if fmt == 'mp3' %}checked{% endif %} onchange="onFormatChange(this.value)">
+            <label for="fmt-mp3">
+              <span class="fmt-name">MP3</span>
+              <span class="fmt-desc">Compatible partout</span>
+            </label>
+          </div>
+          <div class="format-card">
+            <input type="radio" name="output_format" id="fmt-ogg" value="ogg" {% if fmt == 'ogg' %}checked{% endif %} onchange="onFormatChange(this.value)">
+            <label for="fmt-ogg">
+              <span class="fmt-name">OGG</span>
+              <span class="fmt-desc">Libre · Plus petit</span>
+            </label>
+          </div>
+          <div class="format-card">
+            <input type="radio" name="output_format" id="fmt-wav" value="wav" {% if fmt == 'wav' %}checked{% endif %} onchange="onFormatChange(this.value)">
+            <label for="fmt-wav">
+              <span class="fmt-name">WAV</span>
+              <span class="fmt-desc">Non compressé</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- MP3 bitrate (visible only when MP3 is selected) -->
+      <div class="form-group" id="mp3-bitrate-group" style="display:{% if config.output_format == 'mp3' %}block{% else %}none{% endif %}">
+        <label>Qualité MP3</label>
+        <div class="bitrate-row">
+          {% for br in [128, 192, 256, 320] %}
+          <div class="bitrate-option">
+            <input type="radio" name="mp3_bitrate" id="br-{{br}}" value="{{br}}"
+                   {% if config.mp3_bitrate == br %}checked{% endif %}>
+            <label for="br-{{br}}">{{ br }} kbps{% if br == 320 %} ★{% endif %}</label>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="hint">320 kbps = meilleure qualité. 192 kbps = bon compromis taille/qualité.</p>
+      </div>
+
+      <!-- Confidence threshold -->
+      <div class="form-group">
+        <label for="confidence_threshold">Seuil de confiance MusicBrainz</label>
+        <div class="range-wrapper">
+          <input type="range" id="confidence_threshold" name="confidence_threshold"
+                 min="60" max="100" step="1"
+                 value="{{ config.confidence_threshold }}"
+                 oninput="document.getElementById('conf-val').textContent = this.value" />
+          <span class="range-value" id="conf-val">{{ config.confidence_threshold }}</span>
+        </div>
+        <p class="hint">
+          Score minimum (sur 100) pour considérer qu'un CD est identifié.
+          En dessous du seuil, le CD est classé dans le dossier « inconnu ».
+        </p>
+      </div>
+
+      <!-- Autostart -->
+      <div class="form-group">
+        <label>Démarrage automatique avec Windows</label>
+        <label class="checkbox-row">
+          <input type="checkbox" name="autostart" {% if config.autostart %}checked{% endif %} />
+          <span>Lancer AutoRip au démarrage de Windows</span>
+        </label>
+        <p class="hint">Crée un raccourci dans le dossier Démarrage de Windows.</p>
+      </div>
+
+      <button type="submit" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Enregistrer
+      </button>
+
+    </form>
+  </div>
+
+  <nav class="nav-links">
+    <a href="/history">Voir l'historique →</a>
+  </nav>
+
+</main>
+
+<script>
+  /* ---- Status polling ---- */
+  const STATE_COLORS = {
+    idle:      'orange',
+    detecting: 'blue',
+    querying:  'blue',
+    ripping:   'blue',
+    encoding:  'blue',
+    tagging:   'blue',
+    copying:   'blue',
+    done:      'green',
+    error:     'red',
+  };
+
+  const STATE_LABELS = {
+    idle:      'En attente',
+    detecting: 'Détection CD…',
+    querying:  'Identification…',
+    ripping:   'Rip en cours…',
+    encoding:  'Encodage FLAC…',
+    tagging:   'Tagging…',
+    copying:   'Copie…',
+    done:      'Terminé',
+    error:     'Erreur',
+  };
+
+  function updateStatus() {
+    fetch('/status')
+      .then(r => r.json())
+      .then(data => {
+        const dot = document.getElementById('status-dot');
+        const msg = document.getElementById('status-msg');
+        const state = data.rip_state || 'idle';
+        dot.className = 'status-dot ' + (STATE_COLORS[state] || 'orange');
+        // Prefer the live message, fall back to label
+        const label = STATE_LABELS[state] || state;
+        msg.textContent = data.message || label;
+      })
+      .catch(() => {
+        document.getElementById('status-msg').textContent = 'Service injoignable';
+        document.getElementById('status-dot').className = 'status-dot red';
+      });
+  }
+
+  updateStatus();
+  setInterval(updateStatus, 3000);
+
+  /* ---- Format selector ---- */
+  function onFormatChange(fmt) {
+    document.getElementById('mp3-bitrate-group').style.display = (fmt === 'mp3') ? 'block' : 'none';
+  }
+
+  /* ---- Range value live display ---- */
+  const rangeInput = document.getElementById('confidence_threshold');
+  if (rangeInput) {
+    rangeInput.addEventListener('input', () => {
+      document.getElementById('conf-val').textContent = rangeInput.value;
+    });
+  }
+</script>
+
+</body>
+</html>
